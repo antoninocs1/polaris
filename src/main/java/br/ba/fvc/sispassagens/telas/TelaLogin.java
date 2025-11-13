@@ -1,0 +1,311 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+
+package br.ba.fvc.sispassagens.telas;
+
+import br.ba.fvc.sispassagens.mapeamento.UsuarioBeans;
+import br.ba.fvc.sispassagens.persistencia.UsuarioDAO;
+import javax.swing.*;
+import java.awt.*;
+import br.ba.fvc.sispassagens.telas.Principal;
+import java.sql.SQLException;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+
+/**
+ *
+ * @author Antonino
+ */
+public class TelaLogin extends javax.swing.JFrame {
+
+    private boolean senhaVisivel = false;
+    private static String loginUsuarioLogado = "";
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaLogin.class.getName());
+
+    /** Creates new form TelaLogin */
+    public TelaLogin() {
+        initComponents();
+        setSize(346,300); // WIDHT / HEIGHT
+        setTitle("Login");
+        setLocationRelativeTo(null); // Centraliza a tela
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setResizable(false);
+        jBtnSenha.setBorderPainted(false);
+        jBtnSenha.setContentAreaFilled(false);
+        jBtnSenha.setFocusPainted(false);
+    }
+    
+        private void validarLogin1() {
+        String login = new String(tfLogin.getText());
+        String senha = new String(pfSenha.getPassword());
+        if ("root".equals(login) && "root".equals(senha)) {
+            // JOptionPane.showMessageDialog(this, "Login bem-sucedido!");
+            Principal telaPrincipal = new Principal();
+            telaPrincipal.setVisible(true);
+            this.dispose();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "Usuário ou senha inválidos!",
+                    "Erro de autenticação",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+        
+    public static String getLoginUsuarioLogado() {
+        return loginUsuarioLogado;
+    }
+        
+   private void validarLogin() {
+        String login = new String(tfLogin.getText().trim());
+        String senha = new String(pfSenha.getPassword());
+        // Primeiro verifica o acesso root (fallback)
+        if ("root".equals(login) && "root".equals(senha)) {
+            loginUsuarioLogado = login;
+            abrirTelaPrincipal();
+            return;
+        }
+        // Tenta validar via banco de dados
+        try {
+            UsuarioDAO usuarioDAO = new UsuarioDAO();
+            UsuarioBeans usuario = usuarioDAO.buscarPorLogin(login, true);
+            if (usuario != null && usuario.getSenha().equals(senha)) {
+                loginUsuarioLogado = login;
+                abrirTelaPrincipal();
+            } else {
+                exibirErroAutenticacao();
+            }
+        } catch (SQLException e) {
+            // Em caso de erro no banco, usa o fallback root
+            if ("root".equals(login) && "root".equals(senha)) {
+                abrirTelaPrincipal();
+            } else {
+                // new Exception("Erro inesperado:" + e);
+                logger.severe("Erro ao acessar banco de dados: " + e.getMessage());
+                JOptionPane.showMessageDialog(this,
+                    "Erro ao conectar com o banco de dados. \n" +
+                    "Usando acesso de emergência com 'root'/'root'.",
+                    "Erro de Conexão",
+                    JOptionPane.WARNING_MESSAGE);
+                exibirErroAutenticacao();
+            }
+        } catch (Exception e) {
+            // new Exception("Erro inesperado:" + e);
+            logger.severe("Erro inesperado: " + e.getMessage());
+            exibirErroAutenticacao();
+        }
+    }
+
+    private void abrirTelaPrincipal() {
+        Principal telaPrincipal = new Principal();
+        telaPrincipal.setVisible(true);
+        this.dispose();
+    }
+
+    private void exibirErroAutenticacao() {
+        JOptionPane.showMessageDialog(this,
+                "Usuário ou senha inválidos!",
+                "Erro de autenticação",
+                JOptionPane.ERROR_MESSAGE);
+        // Limpa os campos para nova tentativa
+        pfSenha.setText("");
+        tfLogin.requestFocus();
+    }
+
+    private void alternarExibicaoSenha() {
+        if (senhaVisivel) {
+            pfSenha.setEchoChar('•'); // volta a ocultar
+            jBtnSenha.setIcon(new javax.swing.ImageIcon(getClass().getResource("/ocultarSenha.png")));
+            senhaVisivel = false;
+        } else {
+            pfSenha.setEchoChar((char) 0); // exibe senha
+            jBtnSenha.setIcon(new javax.swing.ImageIcon(getClass().getResource("/exibirSenha.png")));
+            senhaVisivel = true;
+        }
+    }
+
+    /** This method is called from within the constructor to
+     * initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is
+     * always regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jPanel1 = new javax.swing.JPanel();
+        tfLogin = new javax.swing.JTextField();
+        pfSenha = new javax.swing.JPasswordField();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jBtnSenha = new javax.swing.JButton();
+        jBtnEntrar = new javax.swing.JButton();
+        jBtnSair = new javax.swing.JButton();
+        jLabel4 = new javax.swing.JLabel();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
+        setResizable(false);
+
+        jLabel1.setText("Usuário");
+
+        jLabel2.setText("Senha");
+
+        jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/UsuarioOK.png"))); // NOI18N
+
+        jBtnSenha.setIcon(new javax.swing.ImageIcon(getClass().getResource("/ocultarSenha.png"))); // NOI18N
+        jBtnSenha.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jBtnSenhaActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(24, 24, 24)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel1)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel2)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(pfSenha, javax.swing.GroupLayout.DEFAULT_SIZE, 192, Short.MAX_VALUE)
+                                    .addComponent(tfLogin))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(jBtnSenha, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel3)))
+                .addContainerGap(27, Short.MAX_VALUE))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(tfLogin, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jLabel2)
+                        .addGap(5, 5, 5)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jBtnSenha, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(pfSenha, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addComponent(jLabel3))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        jBtnEntrar.setText("Entrar");
+        jBtnEntrar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jBtnEntrarActionPerformed(evt);
+            }
+        });
+
+        jBtnSair.setText("Sair");
+        jBtnSair.setActionCommand("Cancelar");
+        jBtnSair.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jBtnSairActionPerformed(evt);
+            }
+        });
+
+        jLabel4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/PolarisOK.png"))); // NOI18N
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(31, 31, 31)
+                        .addComponent(jBtnEntrar)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jBtnSair))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(2, 2, 2)
+                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(17, 17, 17)
+                        .addComponent(jLabel4)))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(13, 13, 13)
+                .addComponent(jLabel4)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(33, 33, 33)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jBtnEntrar)
+                    .addComponent(jBtnSair))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void jBtnEntrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jBtnEntrarActionPerformed
+        // TODO add your handling code here:
+        validarLogin();
+    }//GEN-LAST:event_jBtnEntrarActionPerformed
+
+    private void jBtnSairActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jBtnSairActionPerformed
+        // TODO add your handling code here:
+        System.exit(0);
+    }//GEN-LAST:event_jBtnSairActionPerformed
+
+    private void jBtnSenhaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jBtnSenhaActionPerformed
+        // TODO add your handling code here:
+        alternarExibicaoSenha();
+    }//GEN-LAST:event_jBtnSenhaActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            logger.log(java.util.logging.Level.SEVERE, null, ex);
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(() -> new TelaLogin().setVisible(true));
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton jBtnEntrar;
+    private javax.swing.JButton jBtnSair;
+    private javax.swing.JButton jBtnSenha;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPasswordField pfSenha;
+    private javax.swing.JTextField tfLogin;
+    // End of variables declaration//GEN-END:variables
+
+}
